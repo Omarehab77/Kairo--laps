@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Convert Logo to Base64 for Email</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        h1 { color: #1e3a8a; }
+        .preview {
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+        }
+        img {
+            max-width: 150px;
+            margin: 10px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        textarea {
+            width: 100%;
+            height: 150px;
+            font-family: monospace;
+            font-size: 11px;
+            margin: 10px 0;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        button {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .success {
+            background: #10b981;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖼️ Convert Your Logo to Base64 for Email</h1>
+        <p>Select your logo file and get the Base64 code to embed directly in emails.</p>
+        
+        <div style="margin: 20px 0;">
+            <input type="file" id="logoInput" accept="image/png,image/jpeg,image/jpg,image/webp">
+        </div>
+        
+        <div id="preview" class="preview" style="display: none;">
+            <h3>Preview:</h3>
+            <img id="previewImg" alt="Logo preview">
+        </div>
+        
+        <div id="result" style="display: none;">
+            <h3>📋 Base64 Code (Copy this):</h3>
+            <textarea id="base64Output" readonly></textarea>
+            <button onclick="copyBase64()">📋 Copy Base64 Code</button>
+            <button onclick="copyFullHTML()">📋 Copy Complete Logo HTML</button>
+        </div>
+        
+        <div id="success" class="success">✅ Copied to clipboard!</div>
+        
+        <div id="finalCode" style="display: none;">
+            <h3>📧 Complete Email Logo Code (Paste in your EmailJS template):</h3>
+            <div class="code-block" id="fullHtmlCode"></div>
+            <button onclick="copyFullCode()">📋 Copy Full Code</button>
+        </div>
+    </div>
+
+    <script>
+        const logoInput = document.getElementById('logoInput');
+        const previewDiv = document.getElementById('preview');
+        const previewImg = document.getElementById('previewImg');
+        const resultDiv = document.getElementById('result');
+        const base64Output = document.getElementById('base64Output');
+        const finalCodeDiv = document.getElementById('finalCode');
+        const fullHtmlCode = document.getElementById('fullHtmlCode');
+        const successDiv = document.getElementById('success');
+        
+        let currentBase64 = '';
+        
+        logoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    currentBase64 = event.target.result;
+                    
+                    // Show preview
+                    previewImg.src = currentBase64;
+                    previewDiv.style.display = 'block';
+                    
+                    // Show Base64 output
+                    base64Output.value = currentBase64;
+                    resultDiv.style.display = 'block';
+                    
+                    // Generate complete logo HTML
+                    const logoHTML = `<div style="text-align: center; margin-bottom: 20px;">
+    <img src="${currentBase64}" alt="KAIRO LABS Logo" style="width: 70px; height: 70px; border-radius: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+</div>`;
+                    
+                    fullHtmlCode.textContent = logoHTML;
+                    finalCodeDiv.style.display = 'block';
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        function copyBase64() {
+            base64Output.select();
+            document.execCommand('copy');
+            showSuccess();
+        }
+        
+        function copyFullHTML() {
+            const logoHTML = `<div style="text-align: center; margin-bottom: 20px;">
+    <img src="${currentBase64}" alt="KAIRO LABS Logo" style="width: 70px; height: 70px; border-radius: 18px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+</div>`;
+            
+            const tempInput = document.createElement('textarea');
+            tempInput.value = logoHTML;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showSuccess();
+        }
+        
+        function copyFullCode() {
+            const code = fullHtmlCode.textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showSuccess();
+        }
+        
+        function showSuccess() {
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

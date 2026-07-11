@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Convert Logo to Base64</title>
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .container {
+            border: 2px solid #3b82f6;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 200px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        img {
+            max-width: 200px;
+            margin: 20px 0;
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        .success {
+            background: #10b981;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        .copy-btn {
+            background: #8b5cf6;
+        }
+    </style>
+</head>
+<body>
+    <h1>🖼️ Convert Your Logo to Base64</h1>
+    <p>Select your logo file and copy the generated Base64 string to use in your React app.</p>
+    
+    <div class="container">
+        <h3>Step 1: Select your logo file</h3>
+        <input type="file" id="imageInput" accept="image/*">
+        <div id="preview"></div>
+        
+        <h3>Step 2: Generated Base64 String</h3>
+        <textarea id="base64Output" readonly placeholder="Base64 string will appear here..."></textarea>
+        
+        <button id="copyBtn" class="copy-btn">📋 Copy to Clipboard</button>
+        <div id="status"></div>
+    </div>
+
+    <div class="container">
+        <h3>Step 3: Use in your React component</h3>
+        <p>Copy this code to your Contact.js component:</p>
+        <textarea id="codeOutput" readonly style="height: 150px;">// Add this at the top of your Contact.js file
+const logoBase64 = "YOUR_BASE64_STRING_HERE";
+
+// Then use it in your email template or anywhere:
+&lt;img src={logoBase64} alt="KAIRO LABS Logo" /&gt;</textarea>
+        <button id="copyCodeBtn" class="copy-btn">📋 Copy Code</button>
+    </div>
+
+    <script>
+        const imageInput = document.getElementById('imageInput');
+        const base64Output = document.getElementById('base64Output');
+        const preview = document.getElementById('preview');
+        const copyBtn = document.getElementById('copyBtn');
+        const copyCodeBtn = document.getElementById('copyCodeBtn');
+        const statusDiv = document.getElementById('status');
+        const codeOutput = document.getElementById('codeOutput');
+        
+        let currentBase64 = '';
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(event) {
+                    const base64String = event.target.result;
+                    currentBase64 = base64String;
+                    base64Output.value = base64String;
+                    
+                    // Show preview
+                    preview.innerHTML = `<img src="${base64String}" alt="Logo Preview"><p>✅ Logo loaded successfully!</p>`;
+                    
+                    // Update code output
+                    codeOutput.value = `// Add this at the top of your Contact.js file
+const logoBase64 = "${base64String}";
+
+// Then use it in your email template or anywhere:
+&lt;img src={logoBase64} alt="KAIRO LABS Logo" style={{width: '60px', height: '60px', objectFit: 'contain'}} /&gt;`;
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        copyBtn.addEventListener('click', function() {
+            base64Output.select();
+            document.execCommand('copy');
+            showStatus('✅ Base64 string copied to clipboard!', 'success');
+        });
+        
+        copyCodeBtn.addEventListener('click', function() {
+            codeOutput.select();
+            document.execCommand('copy');
+            showStatus('✅ Code copied to clipboard!', 'success');
+        });
+        
+        function showStatus(message, type) {
+            statusDiv.innerHTML = `<div class="success">${message}</div>`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
